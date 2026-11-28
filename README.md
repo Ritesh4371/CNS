@@ -36,6 +36,14 @@ Run the independent vector check with:
 python verify_vector.py
 ```
 
+Run the one-bit input-change analysis with:
+
+```powershell
+python avalanche_analysis.py
+```
+
+It flips one plaintext bit and reports the Hamming distance between the two ciphertexts. This is a small illustrative diffusion experiment, not a statistical claim or security proof.
+
 ## Project scope
 
 This version demonstrates single-block AES-128 encryption: initial AddRoundKey, rounds 1–9 (SubBytes, ShiftRows, MixColumns, AddRoundKey), and the final round (SubBytes, ShiftRows, AddRoundKey). It shows the column-major 4×4 state and all 11 expanded round keys.

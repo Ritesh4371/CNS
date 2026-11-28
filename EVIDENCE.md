@@ -29,6 +29,23 @@ Additional checks run for this checkpoint:
 - `python -m py_compile aes_core.py app.py verify_vector.py` — passed.
 - Tkinter smoke check — app initialized with 41 trace states; scrubber reached step 19 and the final step displayed the expected ciphertext.
 
+## One-bit input-change analysis
+
+Command: `python avalanche_analysis.py`
+
+Observed result:
+
+```text
+AES-128 one-bit plaintext change analysis
+Key                  : 000102030405060708090a0b0c0d0e0f
+Original plaintext   : 00112233445566778899aabbccddeeff
+Changed plaintext    : 80112233445566778899aabbccddeeff
+Original ciphertext  : 69c4e0d86a7b0430d8cdb78070b4c55a
+Changed ciphertext   : c4b6cc20a1961062ee8104adb441b569
+Different output bits: 65 / 128 (50.8%)
+Interpretation: this single example illustrates diffusion; it is not a security proof.
+```
+
 ## Screenshots and recording to capture
 
 Save the actual screenshots/recording in this folder before submission. Suggested filenames:
