@@ -44,7 +44,7 @@ The program does not implement a secure message-encryption mode, decryption, net
 
 ## Execution evidence for the course submission
 
-Capture and retain:
+See [EVIDENCE.md](EVIDENCE.md) for this checkpoint's recorded command output and the screenshot/recording checklist. Capture and retain:
 
 1. A terminal screenshot showing `python verify_vector.py` and its successful expected/actual comparison.
 2. A screenshot of the running app at the first trace step and another at the final ciphertext step.
@@ -65,6 +65,8 @@ Make each commit yourself so the repository history records your contribution an
 - Explain AES rounds, the key schedule, column-major state representation, and the FIPS-197 known-answer result.
 - Include implementation details, execution screenshots, analysis, limitations, citations, and demonstration steps.
 - Confirm your instructor's deadline and submission format; the notice states November 10 but does not specify a year.
+
+The editable technical report draft is in [REPORT.md](REPORT.md). Complete all group and course details and review the content before submission.
 
 ## Reference and attribution
 
