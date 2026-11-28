@@ -71,6 +71,8 @@ As a small diffusion demonstration, the most-significant bit of the first plaint
 
 The follow-up study flips each of the 128 plaintext bits independently, always using the same NIST plaintext and key, and compares each ciphertext with the baseline. In this fixed-input experiment, the changed-bit counts ranged from 47 to 79; the mean was 63.27 bits (49.4%), the median was 63 bits, and the population standard deviation was 5.61 bits. The individual observations are saved in `analysis/avalanche_results.csv` and can be reproduced with `python avalanche_study.py`. Since the plaintext and key are held fixed, these figures describe only this experiment and should not be generalized to all AES inputs or interpreted as a security proof.
 
+![Bar chart of changed ciphertext bits for each of the 128 single-bit plaintext changes. The dashed line marks the mean for this fixed experiment.](analysis/avalanche_plot.svg)
+
 ## 7. Limitations and security considerations
 
 - Only AES-128 encryption of one 16-byte block is implemented. AES-192, AES-256, decryption, and multi-block processing are out of scope.

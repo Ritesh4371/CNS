@@ -61,7 +61,7 @@ Median changed bits  : 63.0 / 128
 Population std. dev. : 5.61 bits
 ```
 
-The script writes every individual result to `analysis/avalanche_results.csv`. These measurements apply only to this fixed plaintext/key experiment.
+The script writes every individual result to `analysis/avalanche_results.csv` and refreshes `analysis/avalanche_plot.svg`. These measurements apply only to this fixed plaintext/key experiment.
 
 ## Screenshots and recording to capture
 
