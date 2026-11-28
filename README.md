@@ -44,6 +44,8 @@ python avalanche_analysis.py
 
 It flips one plaintext bit and reports the Hamming distance between the two ciphertexts. This is a small illustrative diffusion experiment, not a statistical claim or security proof.
 
+For a fuller fixed-input study, run `python avalanche_study.py`. It flips each of the 128 plaintext bits in turn, summarizes the changed ciphertext-bit counts, and writes the individual measurements to `analysis/avalanche_results.csv`.
+
 ## Project scope
 
 This version demonstrates single-block AES-128 encryption: initial AddRoundKey, rounds 1–9 (SubBytes, ShiftRows, MixColumns, AddRoundKey), and the final round (SubBytes, ShiftRows, AddRoundKey). It shows the column-major 4×4 state and all 11 expanded round keys.

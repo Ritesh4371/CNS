@@ -69,6 +69,8 @@ The local known-answer check produced `69c4e0d86a7b0430d8cdb78070b4c55a`, equal 
 
 As a small diffusion demonstration, the most-significant bit of the first plaintext byte was flipped while keeping the key fixed. The plaintext changed from `00112233445566778899aabbccddeeff` to `80112233445566778899aabbccddeeff`. The ciphertext changed from `69c4e0d86a7b0430d8cdb78070b4c55a` to `c4b6cc20a1961062ee8104adb441b569`; 65 of 128 ciphertext bits changed (50.8%). This is one reproducible observation for this input and key, not evidence of an average over all inputs or a security proof. Run `python avalanche_analysis.py` to reproduce it.
 
+The follow-up study flips each of the 128 plaintext bits independently, always using the same NIST plaintext and key, and compares each ciphertext with the baseline. In this fixed-input experiment, the changed-bit counts ranged from 47 to 79; the mean was 63.27 bits (49.4%), the median was 63 bits, and the population standard deviation was 5.61 bits. The individual observations are saved in `analysis/avalanche_results.csv` and can be reproduced with `python avalanche_study.py`. Since the plaintext and key are held fixed, these figures describe only this experiment and should not be generalized to all AES inputs or interpreted as a security proof.
+
 ## 7. Limitations and security considerations
 
 - Only AES-128 encryption of one 16-byte block is implemented. AES-192, AES-256, decryption, and multi-block processing are out of scope.

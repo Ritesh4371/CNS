@@ -46,6 +46,23 @@ Different output bits: 65 / 128 (50.8%)
 Interpretation: this single example illustrates diffusion; it is not a security proof.
 ```
 
+## 128-bit one-bit-flip study
+
+Command: `python avalanche_study.py`
+
+Observed summary for the fixed NIST plaintext and key:
+
+```text
+Input bit flips      : 128
+Minimum changed bits : 47 / 128
+Maximum changed bits : 79 / 128
+Mean changed bits    : 63.27 / 128 (49.4%)
+Median changed bits  : 63.0 / 128
+Population std. dev. : 5.61 bits
+```
+
+The script writes every individual result to `analysis/avalanche_results.csv`. These measurements apply only to this fixed plaintext/key experiment.
+
 ## Screenshots and recording to capture
 
 Save the actual screenshots/recording in this folder before submission. Suggested filenames:
