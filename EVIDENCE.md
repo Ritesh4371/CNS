@@ -21,8 +21,15 @@ Key       : 000102030405060708090a0b0c0d0e0f
 Expected  : 69c4e0d86a7b0430d8cdb78070b4c55a
 Actual    : 69c4e0d86a7b0430d8cdb78070b4c55a
 Trace     : 41 states; 11 round keys
-PASS: ciphertext matches the NIST vector
+PASS: FIPS 197 Appendix C.1 vector
+PASS: SP 800-38A ECB-AES128 block 1
+PASS: SP 800-38A ECB-AES128 block 2
+PASS: SP 800-38A ECB-AES128 block 3
+PASS: SP 800-38A ECB-AES128 block 4
+All 5 AES-128 known-answer checks passed.
 ```
+
+The current verification script also checks four AES-128 ECB block vectors from NIST SP 800-38A Appendix F.1.1 and prints a PASS line for each.
 
 Additional checks run for this checkpoint:
 

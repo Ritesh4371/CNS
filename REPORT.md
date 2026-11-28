@@ -53,7 +53,7 @@ The trace contains 41 states: the original plaintext state and 40 transformation
 
 ## 5. Verification method
 
-The implementation is run with the following NIST FIPS 197 Appendix C.1 values:
+The implementation is checked using the following NIST FIPS 197 Appendix C.1 values:
 
 | Item | Hexadecimal value |
 |---|---|
@@ -61,7 +61,7 @@ The implementation is run with the following NIST FIPS 197 Appendix C.1 values:
 | Key | `000102030405060708090a0b0c0d0e0f` |
 | Expected ciphertext | `69c4e0d86a7b0430d8cdb78070b4c55a` |
 
-Run `python verify_vector.py`. The script compares its computed ciphertext with the expected result and fails if the ciphertext, trace length, or round-key count differs. The vector check passed locally: the actual ciphertext matched the published expected ciphertext; the trace contained 41 states and the key schedule contained 11 round keys. A Python syntax compilation and a Tkinter initialization/navigation smoke check also passed.
+Run `python verify_vector.py`. The script compares its computed ciphertext with the expected result and fails if the ciphertext, trace length, or round-key count differs. It also checks all four AES-128 ECB encryption examples in Appendix F.1.1 of NIST SP 800-38A. All five known-answer checks passed locally. The FIPS-197 trace contained 41 states and the key schedule contained 11 round keys. A Python syntax compilation and a Tkinter initialization/navigation smoke check also passed.
 
 ## 6. Results and discussion
 
@@ -97,7 +97,8 @@ The project demonstrates the AES-128 encryption structure through a plain-Python
 ## References
 
 1. National Institute of Standards and Technology, *FIPS PUB 197: Advanced Encryption Standard (AES)*, updated May 9, 2023. <https://csrc.nist.gov/pubs/fips/197/final>
-2. Project source code and reproducible verification: `aes_core.py`, `app.py`, and `verify_vector.py` in this repository.
+2. Morris Dworkin, National Institute of Standards and Technology, *NIST SP 800-38A: Recommendation for Block Cipher Modes of Operation: Methods and Techniques*, December 2001, Appendix F.1.1. <https://csrc.nist.gov/pubs/sp/800/38/a/final>
+3. Project source code and reproducible verification: `aes_core.py`, `app.py`, and `verify_vector.py` in this repository.
 
 ## Appendix A — Demonstration outline
 
