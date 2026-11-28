@@ -110,6 +110,12 @@ class AESVisualizer(tk.Tk):
         ttk.Button(controls, text="◀ Previous", command=self.previous).pack(side="left", padx=3)
         ttk.Button(controls, text="Next ▶", command=self.next).pack(side="left", padx=3)
         ttk.Button(controls, text="Finish ▶|", command=self.finish).pack(side="left", padx=3)
+        self.scrubber = tk.Scale(
+            self, from_=0, to=40, orient="horizontal", showvalue=False,
+            bg=PAPER, fg=INK, troughcolor=PAPER_SOFT, highlightthickness=0,
+            activebackground=ACCENT, command=self.seek,
+        )
+        self.scrubber.pack(fill="x", padx=28, pady=(0, 6))
         self.disclaimer = tk.Label(self, text="Teaching implementation only — not constant-time; do not use for real data.",
                                    bg=PAPER, fg=MUTED, font=("Consolas", 9))
         self.disclaimer.pack(anchor="w", padx=30, pady=(0, 14))
@@ -142,6 +148,8 @@ class AESVisualizer(tk.Tk):
             self.status.config(text="Custom 16-byte plaintext and key loaded.", fg=MUTED)
         self._render_schedule()
         self.cursor = 0
+        self.scrubber.config(to=len(self.trace) - 1)
+        self.scrubber.set(0)
         self.render_step()
 
     def _render_schedule(self):
@@ -157,10 +165,16 @@ class AESVisualizer(tk.Tk):
         self.step_title.config(text=f"Round {step.round_number if step.round_number >= 0 else '—'}  ·  {step.operation}")
         self.explanation.config(text=step.explanation)
         self.counter.config(text=f"STEP {self.cursor + 1} / {len(self.trace)}")
+        previous = self.trace[self.cursor - 1].state if self.cursor else None
         for row in range(4):
             for col in range(4):
                 idx = col * 4 + row
-                self.cells[row * 4 + col].config(text=f"{step.state[idx]:02x}", bg=HIGHLIGHT if self.cursor else PAPER)
+                changed = previous is not None and previous[idx] != step.state[idx]
+                self.cells[row * 4 + col].config(
+                    text=f"{step.state[idx]:02x}", bg=HIGHLIGHT if changed else PAPER,
+                    fg=ACCENT if changed else INK,
+                )
+        self.scrubber.set(self.cursor)
         output = self.ciphertext.hex()
         groups = " ".join(output[i:i + 8] for i in range(0, len(output), 8))
         self.output.config(text=groups if self.cursor == len(self.trace) - 1 else "Ciphertext appears at the final step.")
@@ -169,6 +183,10 @@ class AESVisualizer(tk.Tk):
     def previous(self): self.cursor = max(0, self.cursor - 1); self.render_step()
     def next(self): self.cursor = min(len(self.trace) - 1, self.cursor + 1); self.render_step()
     def finish(self): self.cursor = len(self.trace) - 1; self.render_step()
+    def seek(self, value):
+        if not self.trace: return
+        self.cursor = max(0, min(len(self.trace) - 1, round(float(value))))
+        self.render_step()
 
 
 if __name__ == "__main__":
