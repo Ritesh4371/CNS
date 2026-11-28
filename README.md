@@ -2,6 +2,8 @@
 
 An educational Cryptography and Network Security project that implements AES-128 in plain Python and displays the internal state one operation at a time.
 
+Start with the beginner-friendly [HTML guide](guide.html) for a plain-language explanation of the AES flow and each step.
+
 ## Project stack
 
 - Python 3.10 or newer

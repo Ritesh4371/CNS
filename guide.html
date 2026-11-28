@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AES-128 step by step</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1ece2; color: #211b16; font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: 2rem 1rem 3rem; }
+    h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
+    h1 { font-size: clamp(2rem, 7vw, 3.5rem); margin: 0 0 .75rem; }
+    h2 { margin: 1.7rem 0 .6rem; }
+    p { margin: .55rem 0; }
+    a { color: #8e341e; }
+    code { background: #e8dfd0; padding: .1em .25em; overflow-wrap: anywhere; }
+    .flow, .inputs, details { background: #faf6ef; padding: .7rem 1rem; }
+    .inputs { overflow-wrap: anywhere; }
+    .steps { padding-left: 1.5rem; }
+    .steps > li { padding: .75rem 0; border-bottom: 1px solid #bfb1a1; }
+    .steps > li::marker { color: #8e341e; font-weight: bold; }
+    .grid { border-collapse: collapse; margin: .6rem 0; }
+    .grid caption { text-align: left; font-size: .85rem; }
+    .grid td { font-family: monospace; border: 1px solid #bfb1a1; padding: .2rem .65rem; }
+    .grid .focus { background: #f7d8a5; }
+    summary { cursor: pointer; font-weight: 700; }
+    .match { color: #215a39; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AES-128 step by step</h1>
+    <p><strong>AES</strong> stands for <strong>Advanced Encryption Standard</strong>. It uses a secret key to turn original data (called plaintext) into scrambled data (called ciphertext). The same key lets you recover the original data.</p>
+    <p><strong>What we’re trying to show:</strong> Our Python demo takes one 16-byte block of data and a 16-byte key. We follow the data through each step, then compare the final result with a published example to check our code.</p>
+
+    <h2>One worked example</h2>
+    <div class="inputs">
+      <p>Plaintext <code>00112233445566778899aabbccddeeff</code></p>
+      <p>Secret key <code>000102030405060708090a0b0c0d0e0f</code></p>
+    </div>
+    <p>Two characters such as <code>ff</code> show one byte in hexadecimal, a way of writing numbers using 0–9 and a–f. Each byte holds 8 bits.</p>
+    <p class="flow">Plaintext → opening key step → rounds 1–9 → shorter round 10 → ciphertext</p>
+    <p>AES uses the original key for the opening step and makes a new key for each round from that original key.</p>
+    <ol class="steps">
+      <li><strong>Place the plaintext in the grid</strong>
+        <p>Fill down the columns. The first four bytes, <code>00 11 22 33</code>, go in the highlighted column.</p>
+        <table class="grid">
+          <caption>Starting grid</caption>
+          <tbody>
+          <tr><td class="focus">00</td><td>44</td><td>88</td><td>cc</td></tr>
+          <tr><td class="focus">11</td><td>55</td><td>99</td><td>dd</td></tr>
+          <tr><td class="focus">22</td><td>66</td><td>aa</td><td>ee</td></tr>
+          <tr><td class="focus">33</td><td>77</td><td>bb</td><td>ff</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Opening · AddRoundKey</strong>
+        <p>Compare each bit with the matching key bit. Equal bits give 0 and different bits give 1. This is called XOR. The highlighted byte is <code>11 XOR 01 = 10</code>.</p>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>00</td><td>40</td><td>80</td><td>c0</td></tr>
+          <tr><td class="focus">10</td><td>50</td><td>90</td><td>d0</td></tr>
+          <tr><td>20</td><td>60</td><td>a0</td><td>e0</td></tr>
+          <tr><td>30</td><td>70</td><td>b0</td><td>f0</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 1 · SubBytes</strong>
+        <p>Replace every byte using a lookup table. The highlighted <code>00</code> becomes <code>63</code>.</p>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td class="focus">63</td><td>09</td><td>cd</td><td>ba</td></tr>
+          <tr><td>ca</td><td>53</td><td>60</td><td>70</td></tr>
+          <tr><td>b7</td><td>d0</td><td>e0</td><td>e1</td></tr>
+          <tr><td>04</td><td>51</td><td>e7</td><td>8c</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 1 · ShiftRows</strong>
+        <p>Move rows left by 0, 1, 2, and 3 places. Bytes that fall off the left come back on the right. The highlighted row changes from <code>ca 53 60 70</code> to <code>53 60 70 ca</code>.</p>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>63</td><td>09</td><td>cd</td><td>ba</td></tr>
+          <tr><td class="focus">53</td><td class="focus">60</td><td class="focus">70</td><td class="focus">ca</td></tr>
+          <tr><td>e0</td><td>e1</td><td>b7</td><td>d0</td></tr>
+          <tr><td>8c</td><td>04</td><td>51</td><td>e7</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 1 · MixColumns</strong>
+        <p>Blend the four bytes in each column. To get the first new byte, AES doubles <code>63</code> to get <code>c6</code> and triples <code>53</code> to get <code>f5</code> using its own byte rules. Then <code>c6 XOR f5 XOR e0 XOR 8c = 5f</code>.</p>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td class="focus">5f</td><td>57</td><td>f7</td><td>1d</td></tr>
+          <tr><td class="focus">72</td><td>f5</td><td>be</td><td>b9</td></tr>
+          <tr><td class="focus">64</td><td>bc</td><td>3b</td><td>f9</td></tr>
+          <tr><td class="focus">15</td><td>92</td><td>29</td><td>1a</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 1 · AddRoundKey</strong>
+        <p>Use the key made for round 1. Its first byte is <code>d6</code>, so the highlighted byte becomes <code>5f XOR d6 = 89</code>.</p>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td class="focus">89</td><td>85</td><td>2d</td><td>cb</td></tr>
+          <tr><td>d8</td><td>5a</td><td>18</td><td>12</td></tr>
+          <tr><td>10</td><td>ce</td><td>43</td><td>8f</td></tr>
+          <tr><td>e8</td><td>68</td><td>d8</td><td>e4</td></tr>
+          </tbody>
+        </table>
+      </li>
+    </ol>
+    <p>Rounds 2–9 repeat the same four actions in the same order, each with its own key.</p>
+    <details>
+      <summary>See every grid in rounds 2–9</summary>
+      <ol class="steps" start="7">
+      <li><strong>Round 2 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>a7</td><td>97</td><td>d8</td><td>1f</td></tr>
+          <tr><td>61</td><td>be</td><td>ad</td><td>c9</td></tr>
+          <tr><td>ca</td><td>8b</td><td>1a</td><td>73</td></tr>
+          <tr><td>9b</td><td>45</td><td>61</td><td>69</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 2 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>a7</td><td>97</td><td>d8</td><td>1f</td></tr>
+          <tr><td>be</td><td>ad</td><td>c9</td><td>61</td></tr>
+          <tr><td>1a</td><td>73</td><td>ca</td><td>8b</td></tr>
+          <tr><td>69</td><td>9b</td><td>45</td><td>61</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 2 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>ff</td><td>31</td><td>64</td><td>77</td></tr>
+          <tr><td>87</td><td>d8</td><td>51</td><td>3a</td></tr>
+          <tr><td>96</td><td>6a</td><td>51</td><td>d0</td></tr>
+          <tr><td>84</td><td>51</td><td>fa</td><td>09</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 2 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>49</td><td>55</td><td>da</td><td>1f</td></tr>
+          <tr><td>15</td><td>e5</td><td>ca</td><td>0a</td></tr>
+          <tr><td>59</td><td>d7</td><td>94</td><td>63</td></tr>
+          <tr><td>8f</td><td>a0</td><td>fa</td><td>f7</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 3 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>3b</td><td>fc</td><td>57</td><td>c0</td></tr>
+          <tr><td>59</td><td>d9</td><td>74</td><td>67</td></tr>
+          <tr><td>cb</td><td>0e</td><td>22</td><td>fb</td></tr>
+          <tr><td>73</td><td>e0</td><td>2d</td><td>68</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 3 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>3b</td><td>fc</td><td>57</td><td>c0</td></tr>
+          <tr><td>d9</td><td>74</td><td>67</td><td>59</td></tr>
+          <tr><td>22</td><td>fb</td><td>cb</td><td>0e</td></tr>
+          <tr><td>68</td><td>73</td><td>e0</td><td>2d</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 3 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>4c</td><td>f7</td><td>2c</td><td>53</td></tr>
+          <tr><td>9c</td><td>71</td><td>3f</td><td>4d</td></tr>
+          <tr><td>1e</td><td>f0</td><td>86</td><td>f2</td></tr>
+          <tr><td>66</td><td>76</td><td>8e</td><td>56</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 3 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>fa</td><td>25</td><td>40</td><td>57</td></tr>
+          <tr><td>63</td><td>b3</td><td>66</td><td>24</td></tr>
+          <tr><td>6a</td><td>39</td><td>8a</td><td>4d</td></tr>
+          <tr><td>28</td><td>c9</td><td>31</td><td>17</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 4 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>2d</td><td>3f</td><td>09</td><td>5b</td></tr>
+          <tr><td>fb</td><td>6d</td><td>33</td><td>36</td></tr>
+          <tr><td>02</td><td>12</td><td>7e</td><td>e3</td></tr>
+          <tr><td>34</td><td>dd</td><td>c7</td><td>f0</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 4 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>2d</td><td>3f</td><td>09</td><td>5b</td></tr>
+          <tr><td>6d</td><td>33</td><td>36</td><td>fb</td></tr>
+          <tr><td>7e</td><td>e3</td><td>02</td><td>12</td></tr>
+          <tr><td>f0</td><td>34</td><td>dd</td><td>c7</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 4 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>63</td><td>fc</td><td>97</td><td>75</td></tr>
+          <tr><td>85</td><td>53</td><td>be</td><td>47</td></tr>
+          <tr><td>b7</td><td>8d</td><td>47</td><td>d6</td></tr>
+          <tr><td>9f</td><td>f9</td><td>8e</td><td>91</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 4 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>24</td><td>69</td><td>6e</td><td>88</td></tr>
+          <tr><td>72</td><td>66</td><td>d2</td><td>42</td></tr>
+          <tr><td>40</td><td>b3</td><td>75</td><td>5b</td></tr>
+          <tr><td>23</td><td>fa</td><td>32</td><td>6c</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 5 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>36</td><td>f9</td><td>9f</td><td>c4</td></tr>
+          <tr><td>40</td><td>33</td><td>b5</td><td>2c</td></tr>
+          <tr><td>09</td><td>6d</td><td>9d</td><td>39</td></tr>
+          <tr><td>26</td><td>2d</td><td>23</td><td>50</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 5 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>36</td><td>f9</td><td>9f</td><td>c4</td></tr>
+          <tr><td>33</td><td>b5</td><td>2c</td><td>40</td></tr>
+          <tr><td>9d</td><td>39</td><td>09</td><td>6d</td></tr>
+          <tr><td>50</td><td>26</td><td>2d</td><td>23</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 5 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>f4</td><td>32</td><td>75</td><td>1d</td></tr>
+          <tr><td>bc</td><td>e5</td><td>f1</td><td>d0</td></tr>
+          <tr><td>d4</td><td>54</td><td>d6</td><td>3b</td></tr>
+          <tr><td>54</td><td>d0</td><td>c5</td><td>3c</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 5 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>c8</td><td>9b</td><td>25</td><td>b0</td></tr>
+          <tr><td>16</td><td>7a</td><td>02</td><td>26</td></tr>
+          <tr><td>77</td><td>c9</td><td>79</td><td>19</td></tr>
+          <tr><td>bc</td><td>3b</td><td>92</td><td>96</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 6 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>e8</td><td>14</td><td>3f</td><td>e7</td></tr>
+          <tr><td>47</td><td>da</td><td>77</td><td>f7</td></tr>
+          <tr><td>f5</td><td>dd</td><td>b6</td><td>d4</td></tr>
+          <tr><td>65</td><td>e2</td><td>4f</td><td>90</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 6 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>e8</td><td>14</td><td>3f</td><td>e7</td></tr>
+          <tr><td>da</td><td>77</td><td>f7</td><td>47</td></tr>
+          <tr><td>b6</td><td>d4</td><td>f5</td><td>dd</td></tr>
+          <tr><td>90</td><td>65</td><td>e2</td><td>4f</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 6 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>98</td><td>00</td><td>6b</td><td>8e</td></tr>
+          <tr><td>16</td><td>f8</td><td>2c</td><td>5a</td></tr>
+          <tr><td>ee</td><td>7f</td><td>04</td><td>d0</td></tr>
+          <tr><td>74</td><td>55</td><td>9c</td><td>36</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 6 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>c6</td><td>f7</td><td>cc</td><td>84</td></tr>
+          <tr><td>2f</td><td>5e</td><td>79</td><td>f9</td></tr>
+          <tr><td>e1</td><td>ed</td><td>39</td><td>cf</td></tr>
+          <tr><td>09</td><td>c3</td><td>5d</td><td>5d</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 7 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>b4</td><td>68</td><td>4b</td><td>5f</td></tr>
+          <tr><td>15</td><td>58</td><td>b6</td><td>99</td></tr>
+          <tr><td>f8</td><td>55</td><td>12</td><td>8a</td></tr>
+          <tr><td>01</td><td>2e</td><td>4c</td><td>4c</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 7 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>b4</td><td>68</td><td>4b</td><td>5f</td></tr>
+          <tr><td>58</td><td>b6</td><td>99</td><td>15</td></tr>
+          <tr><td>12</td><td>8a</td><td>f8</td><td>55</td></tr>
+          <tr><td>4c</td><td>01</td><td>2e</td><td>4c</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 7 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>c5</td><td>9a</td><td>f0</td><td>98</td></tr>
+          <tr><td>7e</td><td>9b</td><td>5f</td><td>c6</td></tr>
+          <tr><td>1c</td><td>d2</td><td>4b</td><td>34</td></tr>
+          <tr><td>15</td><td>86</td><td>e0</td><td>39</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 7 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>d1</td><td>79</td><td>b4</td><td>d6</td></tr>
+          <tr><td>87</td><td>c4</td><td>55</td><td>6f</td></tr>
+          <tr><td>6c</td><td>30</td><td>94</td><td>f4</td></tr>
+          <tr><td>0f</td><td>0a</td><td>ad</td><td>1f</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 8 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>3e</td><td>b6</td><td>8d</td><td>f6</td></tr>
+          <tr><td>17</td><td>1c</td><td>fc</td><td>a8</td></tr>
+          <tr><td>50</td><td>04</td><td>22</td><td>bf</td></tr>
+          <tr><td>76</td><td>67</td><td>95</td><td>c0</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 8 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>3e</td><td>b6</td><td>8d</td><td>f6</td></tr>
+          <tr><td>1c</td><td>fc</td><td>a8</td><td>17</td></tr>
+          <tr><td>22</td><td>bf</td><td>50</td><td>04</td></tr>
+          <tr><td>c0</td><td>76</td><td>67</td><td>95</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 8 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>ba</td><td>a1</td><td>d5</td><td>5f</td></tr>
+          <tr><td>a0</td><td>f9</td><td>51</td><td>41</td></tr>
+          <tr><td>3d</td><td>b5</td><td>2c</td><td>4d</td></tr>
+          <tr><td>e7</td><td>6e</td><td>ba</td><td>23</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 8 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>fd</td><td>05</td><td>35</td><td>f1</td></tr>
+          <tr><td>e3</td><td>e5</td><td>47</td><td>fe</td></tr>
+          <tr><td>ba</td><td>d0</td><td>96</td><td>37</td></tr>
+          <tr><td>d2</td><td>d7</td><td>4e</td><td>f1</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 9 · SubBytes</strong>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>54</td><td>6b</td><td>96</td><td>a1</td></tr>
+          <tr><td>11</td><td>d9</td><td>a0</td><td>bb</td></tr>
+          <tr><td>f4</td><td>70</td><td>90</td><td>9a</td></tr>
+          <tr><td>b5</td><td>0e</td><td>2f</td><td>a1</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 9 · ShiftRows</strong>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>54</td><td>6b</td><td>96</td><td>a1</td></tr>
+          <tr><td>d9</td><td>a0</td><td>bb</td><td>11</td></tr>
+          <tr><td>90</td><td>9a</td><td>f4</td><td>70</td></tr>
+          <tr><td>a1</td><td>b5</td><td>0e</td><td>2f</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 9 · MixColumns</strong>
+        <table class="grid">
+          <caption>Grid after MixColumns</caption>
+          <tbody>
+          <tr><td>e9</td><td>02</td><td>1b</td><td>35</td></tr>
+          <tr><td>f7</td><td>30</td><td>f2</td><td>3c</td></tr>
+          <tr><td>4e</td><td>20</td><td>cc</td><td>21</td></tr>
+          <tr><td>ec</td><td>f6</td><td>f2</td><td>c7</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 9 · AddRoundKey</strong>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td>bd</td><td>f2</td><td>0b</td><td>8b</td></tr>
+          <tr><td>6e</td><td>b5</td><td>61</td><td>10</td></tr>
+          <tr><td>7c</td><td>77</td><td>21</td><td>b6</td></tr>
+          <tr><td>3d</td><td>9e</td><td>6e</td><td>89</td></tr>
+          </tbody>
+        </table>
+      </li>
+      </ol>
+    </details>
+    <ol class="steps" start="39">
+      <li><strong>Round 10 · SubBytes</strong>
+        <p>Replace each byte using the same lookup table.</p>
+        <table class="grid">
+          <caption>Grid after SubBytes</caption>
+          <tbody>
+          <tr><td>7a</td><td>89</td><td>2b</td><td>3d</td></tr>
+          <tr><td>9f</td><td>d5</td><td>ef</td><td>ca</td></tr>
+          <tr><td>10</td><td>f5</td><td>fd</td><td>4e</td></tr>
+          <tr><td>27</td><td>0b</td><td>9f</td><td>a7</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 10 · ShiftRows</strong>
+        <p>Shift the rows. The final round skips MixColumns.</p>
+        <table class="grid">
+          <caption>Grid after ShiftRows</caption>
+          <tbody>
+          <tr><td>7a</td><td>89</td><td>2b</td><td>3d</td></tr>
+          <tr><td>d5</td><td>ef</td><td>ca</td><td>9f</td></tr>
+          <tr><td>fd</td><td>4e</td><td>10</td><td>f5</td></tr>
+          <tr><td>a7</td><td>27</td><td>0b</td><td>9f</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Round 10 · AddRoundKey</strong>
+        <p>Combine with the key for round 10. The first byte is <code>7a XOR 13 = 69</code>.</p>
+        <table class="grid">
+          <caption>Grid after AddRoundKey</caption>
+          <tbody>
+          <tr><td class="focus">69</td><td>6a</td><td>d8</td><td>70</td></tr>
+          <tr><td>c4</td><td>7b</td><td>cd</td><td>b4</td></tr>
+          <tr><td>e0</td><td>04</td><td>b7</td><td>c5</td></tr>
+          <tr><td>d8</td><td>30</td><td>80</td><td>5a</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li><strong>Read the ciphertext</strong>
+        <p>Read down each column, starting with <code>69 c4 e0 d8</code>.</p>
+        <p>Our result <code>69c4e0d86a7b0430d8cdb78070b4c55a</code><br>
+        Expected <code>69c4e0d86a7b0430d8cdb78070b4c55a</code> <span class="match">✓ Match</span></p>
+      </li>
+    </ol>
+    <p>To follow along in Python, run <code>python app.py</code> and choose <strong>Load NIST FIPS-197 vector</strong>. Use <strong>Next</strong> to move through the grids.</p>
+  </main>
+</body>
+</html>
