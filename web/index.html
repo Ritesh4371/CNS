@@ -1,0 +1,60 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AES Avalanche Lab</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="lab.js"></script>
+</head>
+<body>
+<main>
+<header><h1>AES Avalanche Lab</h1><p>Flip one plaintext bit and follow the difference through AES-128.</p></header>
+<form id="experiment" class="panel">
+  <label>Plaintext (32 hex digits)<input id="plaintext" value="00112233445566778899aabbccddeeff" required spellcheck="false"></label>
+  <label>Key (32 hex digits)<input id="key" value="000102030405060708090a0b0c0d0e0f" required spellcheck="false"></label>
+  <label>Bit to flip (0–127, most significant bit first)<input id="bit" type="number" min="0" max="127" value="0" required></label>
+  <button type="submit">Compare traces</button>
+  <p id="error" role="alert" hidden></p>
+</form>
+<section id="results" hidden aria-label="Comparison results">
+  <div class="panel">
+    <h2>Plaintext comparison</h2>
+    <dl>
+      <dt>Original plaintext</dt><dd><code id="plaintext-before"></code></dd>
+      <dt>Plaintext after bit flip</dt><dd><code id="plaintext-after"></code></dd>
+    </dl>
+    <p id="bit-change"></p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <button id="reset" type="button">Start</button>
+      <button id="previous" type="button">Previous</button>
+      <button id="next" type="button">Next</button>
+      <button id="finish" type="button">Finish</button>
+      <label class="scrubber">Trace step <input id="seek" type="range" min="0" value="0"></label>
+      <span id="counter"></span>
+    </div>
+    <h2 id="operation"></h2>
+    <p id="explanation"></p>
+    <strong id="distance" aria-live="polite"></strong>
+    <div class="states">
+      <div><h3>Original state</h3><div id="original" class="matrix"></div></div>
+      <div><h3>Modified state</h3><div id="modified" class="matrix"></div></div>
+    </div>
+    <p class="muted">Highlighted bytes differ between the two runs. The count measures individual bits.</p>
+  </div>
+  <div class="panel">
+    <h2>Differences by round</h2>
+    <p class="muted">Each bar shows the count at the end of its round. Select a bar to jump there.</p>
+    <div id="rounds" class="chart"></div>
+  </div>
+  <div class="panel">
+    <h2>Final ciphertexts</h2>
+    <dl><dt>Original</dt><dd><code id="first"></code></dd><dt>Modified</dt><dd><code id="second"></code></dd></dl>
+    <details><summary>Expanded round keys</summary><ol id="keys" start="0"></ol></details>
+  </div>
+</section>
+</main>
+</body>
+</html>

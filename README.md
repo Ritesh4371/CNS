@@ -87,3 +87,12 @@ The editable technical report draft is in [REPORT.md](REPORT.md). Complete all g
 The visual design and educational flow were informed by [harpoonsecurity/AES-demo](https://github.com/harpoonsecurity/AES-demo), a project under the MIT License. This repository contains a separate Python implementation. Review the upstream license and attribution requirements before distributing derived material.
 
 The AES specification and test vector are from [NIST FIPS 197](https://csrc.nist.gov/pubs/fips/197/final).
+
+## Browser demo (recommended)
+
+Run python server.py, then open http://127.0.0.1:8000 in your browser.
+The lab uses the existing Python AES implementation and plain HTML, CSS, and
+JavaScript. No packages are required. Select a plaintext bit, compare the two
+traces, and use the round chart to jump between round endpoints. Use Ctrl+C
+in the terminal to stop the server. The original desktop demo is available
+with python app.py.
